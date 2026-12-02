@@ -19,13 +19,17 @@ score = 0
 writer = turtle.Turtle()
 writer.hideturtle()
 writer.penup()
+exit_requested = False
 
 while score < len(states):
     answer_state = screen.textinput(
         title=f"Guess the State ({score}/{len(states)})",
         prompt="What's another state's name? (Type 'Exit' to stop)",
     )
-    if answer_state is None or answer_state.strip().lower() == "exit":
+    if answer_state is None:
+        break
+    if answer_state.strip().lower() == "exit":
+        exit_requested = True
         break
 
     answer_state = answer_state.strip().title()
@@ -38,23 +42,13 @@ while score < len(states):
             f"U.S. States Game - Score: {score}/{len(states)}"
         )
 
+missing_states = [state for state in states if state not in guessed_states]
+with open("states-to-learn.csv", "w", newline="", encoding="utf-8") as output_file:
+    csv_writer = csv.writer(output_file)
+    csv_writer.writerow(["state"])
+    csv_writer.writerows((state,) for state in missing_states)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-screen.exitonclick()
+if exit_requested:
+    screen.bye()
+else:
+    screen.exitonclick()
